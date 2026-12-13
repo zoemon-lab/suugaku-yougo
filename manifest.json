@@ -1,0 +1,27 @@
+{
+  "name": "スウガクヨウゴ｜数学用語集",
+  "short_name": "スウガクヨウゴ",
+  "description": "中1〜中3の数学用語 約130語を、学年・単元別に収録。意味・例・「似ている用語とのちがい」を表示します。読みでも検索OK。クイズは「用語→意味」「意味→用語」の4択と、めくるカード。まちがえた用語は自動で「ニガテ」に入り、ニガテだけのクイ",
+  "id": "/suugaku-yougo/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#2563eb",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
