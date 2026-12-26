@@ -333,11 +333,15 @@ const kana=s=>String(s).normalize('NFKC').replace(/[ァ-ン]/g,c=>String.fromCha
 function filtered(){const q=kana(S.qs.trim());return TERMS.filter(t=>(!S.g||t.g===S.g)&&(!S.u||t.u===S.u)&&(!q||kana(t.w+t.r+t.d+t.ex).includes(q)))}
 const units=()=>[...new Set(TERMS.filter(t=>!S.g||t.g===S.g).map(t=>t.u))];
 function tagG(g){return `<span class="tg g${g}">中${g}</span>`}
+const cntT=L=>`${L.length} 語`;
+const tlHTML=L=>L.map(t=>`<div class="tm" data-t="${t.i}"><div class="row" style="justify-content:space-between;gap:4px"><span class="w">${esc(t.w)}</span><span>${S.star.includes(t.i)?'⭐':''}${S.weak[t.i]?'<span class="tg" style="background:#fee2e2;color:#991b1b">ニガテ</span>':''}</span></div><div class="r">${esc(t.r)}　${tagG(t.g)}<span class="tg" style="background:#f1f5f9;color:#334155">${esc(t.u)}</span></div><div class="d">${esc(t.d)}</div></div>`).join('')||'<p class="muted">見つかりません</p>';
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+function upList(){const h=$('#tl');if(!h)return;const L=filtered();$('#fn').textContent=cntT(L);h.innerHTML=tlHTML(L)}
 function vList(){const L=filtered();const sel=S.sel!=null?TERMS[S.sel]:null;
  $('#main').innerHTML=`<div class="card"><div class="row"><input class="inp" id="qs" placeholder="🔍 用語・よみ・意味でさがす" value="${esc(S.qs)}" style="flex:1;min-width:200px"><div class="seg">${[0,1,2,3].map(g=>`<button class="${S.g===g?'on':''}" data-g="${g}">${g?'中'+g:'全部'}</button>`).join('')}</div></div>
  <div class="row" style="margin-top:8px"><button class="chip sm ${!S.u?'on':''}" data-u="">すべての単元</button>${units().map(u=>`<button class="chip sm ${S.u===u?'on':''}" data-u="${esc(u)}">${esc(u)}</button>`).join('')}</div></div>
  ${sel?detHTML(sel):''}
- <div class="card"><div class="small muted" style="margin-bottom:8px">${L.length} 語</div><div class="tl">${L.map(t=>`<div class="tm" data-t="${t.i}"><div class="row" style="justify-content:space-between;gap:4px"><span class="w">${esc(t.w)}</span><span>${S.star.includes(t.i)?'⭐':''}${S.weak[t.i]?'<span class="tg" style="background:#fee2e2;color:#991b1b">ニガテ</span>':''}</span></div><div class="r">${esc(t.r)}　${tagG(t.g)}<span class="tg" style="background:#f1f5f9;color:#334155">${esc(t.u)}</span></div><div class="d">${esc(t.d)}</div></div>`).join('')||'<p class="muted">見つかりません</p>'}</div></div>`}
+ <div class="card"><div class="small muted" id="fn" style="margin-bottom:8px">${cntT(L)}</div><div class="tl" id="tl">${tlHTML(L)}</div></div>`}
 function detHTML(t){const sim=TERMS.filter(x=>x!==t&&x.u===t.u).slice(0,6);return `<div class="card det"><div class="row" style="justify-content:space-between"><div><div class="w">${esc(t.w)}</div><div class="small muted">${esc(t.r)}　${tagG(t.g)} ${esc(t.u)}</div></div><div><span class="star" data-star="${t.i}">${S.star.includes(t.i)?'⭐':'☆'}</span> <button class="btn sm ghost" data-act="close">とじる</button></div></div>
  <div class="sec"><b>意味</b>${esc(t.d)}</div>${t.ex?`<div class="sec"><b>例</b>${esc(t.ex)}</div>`:''}${t.nt?`<div class="sec"><b>⚠ 注意・ちがい</b>${esc(t.nt)}</div>`:''}
  <div class="sec"><b>同じ単元の用語</b><div class="row">${sim.map(x=>`<button class="chip sm" data-t="${x.i}">${esc(x.w)}</button>`).join('')}</div></div></div>`}
@@ -370,7 +374,7 @@ document.addEventListener('click',e=>{const t=e.target;const tb=t.closest('[data
  const qs=t.closest('[data-qs]');if(qs){S.qsrc=qs.dataset.qs;newQuiz();S.fc=null;save();render();return}
  const c=t.closest('[data-c]');if(c&&S.quiz.pick==null){const q=S.quiz;q.pick=+c.dataset.c;S.stat.n++;if(q.pick===q.t){S.stat.ok++;if(S.weak[q.t]){S.weak[q.t]--;if(S.weak[q.t]<=0)delete S.weak[q.t]}}else S.weak[q.t]=2;save();render();return}
  const a=t.closest('[data-act]');if(a&&ACT[a.dataset.act])ACT[a.dataset.act]()});
-document.addEventListener('input',e=>{if(e.target.id==='qs'){S.qs=e.target.value;const p=e.target.selectionStart;save();render();const n=$('#qs');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('input',e=>{if(e.target.id==='qs'){S.qs=e.target.value;save();upList()}});
 $('#logo').onclick=()=>{S.tab='list';S.sel=null;render()};
 load();render();registerSW();
 
